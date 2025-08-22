@@ -681,6 +681,123 @@
             from { opacity: 0.7; transform: scale(1); }
             to { opacity: 1; transform: scale(1.1); }
         }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px 20px;
+                height: calc(100vh - 40px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.8rem; }
+            h3 { font-size: 1.4rem; }
+            .subtitle { font-size: 1.1rem; }
+            .content { font-size: 1rem; }
+
+            /* Process Flow Mobile Layout */
+            .process-flow {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .process-step {
+                width: 100%;
+                min-width: unset;
+                padding: 15px;
+            }
+
+            .process-arrow {
+                transform: rotate(90deg);
+                margin: 0;
+            }
+
+            /* Cards and Boxes Mobile Adjustments */
+            .framework-step,
+            .culture-pillar,
+            .challenge-item {
+                padding: 15px;
+                margin: 10px 0;
+            }
+
+            .framework-step h4 { font-size: 1.1rem; }
+
+            /* Visual Elements Mobile Adjustments */
+            .scale-visual {
+                flex-direction: column;
+                gap: 15px;
+                font-size: 2.5rem;
+            }
+
+            .scale-side {
+                width: 100%;
+                margin: 5px 0;
+            }
+
+            /* Navigation Mobile Adjustments */
+            .navigation {
+                bottom: 15px;
+            }
+
+            .nav-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+
+            /* Tooltip Mobile Adjustments */
+            .tooltip-content {
+                width: calc(100vw - 60px);
+                max-width: 300px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            /* Network Visual Mobile Adjustments */
+            .network-node {
+                font-size: 2rem;
+                margin: 0 8px;
+            }
+
+            /* Touch-specific Improvements */
+            .framework-step,
+            .culture-pillar,
+            .challenge-item,
+            .nav-btn {
+                -webkit-tap-highlight-color: transparent;
+                touch-action: manipulation;
+            }
+
+            /* Ensure hover states work well on touch */
+            .framework-step:active,
+            .culture-pillar:active,
+            .challenge-item:active {
+                transform: scale(0.98);
+            }
+
+            /* Feedback Loop Mobile Layout */
+            .feedback-loop {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .loop-element {
+                margin: 5px;
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+
+            /* Ensure hover content is touch-friendly */
+            .framework-step .content {
+                max-height: 0;
+                transition: max-height 0.3s ease;
+            }
+
+            .framework-step.active .content {
+                max-height: 1000px;
+            }
+        }
     </style>
 </head>
 <body>
