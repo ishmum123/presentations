@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Our Culture - Google Inspired</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            width: 90%;
+            max-width: 1000px;
+            height: 85vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 50px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 300;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 2.6rem;
+            color: #34495e;
+            margin-bottom: 30px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 400;
+        }
+
+        h3 {
+            font-size: 1.8rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        .content {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .quote {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-left: 5px solid #667eea;
+            border-radius: 10px;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: #495057;
+            margin: 25px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .quote::before {
+            content: '"';
+            font-size: 4rem;
+            color: #667eea;
+            position: absolute;
+            top: -15px;
+            left: 15px;
+            opacity: 0.3;
+        }
+
+        .agenda-list {
+            font-size: 1.3rem;
+            line-height: 2.2;
+            color: #34495e;
+        }
+
+        .agenda-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            position: relative;
+            padding-left: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .agenda-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 8px;
+        }
+
+        .agenda-item::before {
+            content: '🔧';
+            position: absolute;
+            left: 10px;
+            font-size: 1.2rem;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #667eea30;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .highlight-box h3 {
+            text-align: center;
+        }
+
+        /* Tooltip styles for better UX */
+        .tooltip {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .tooltip-content {
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            width: 300px;
+            text-align: left;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .tooltip-content::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.9);
+        }
+
+        .tooltip:hover .tooltip-content {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Click-to-reveal magic box styles */
+        .magic-reveal {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .magic-reveal:hover {
+            color: #667eea;
+            text-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .magic-box {
+            opacity: 0;
+            transform: translateY(20px) scale(0.9);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            visibility: hidden;
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .magic-box.revealed {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            visibility: visible;
+            max-height: 500px;
+        }
+
+        /* Enhanced hover effects for agenda items */
+        .agenda-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            position: relative;
+            padding-left: 40px;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin: 5px 0;
+        }
+
+        .agenda-item:hover {
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            transform: translateX(10px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            border-left: 4px solid #667eea;
+            padding-left: 36px;
+        }
+
+        .agenda-item::before {
+            content: '🔧';
+            position: absolute;
+            left: 10px;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .agenda-item:hover::before {
+            transform: rotate(180deg) scale(1.2);
+        }
+
+        /* Framework step hover improvements */
+        .framework-step h4 {
+            color: #2980b9;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .framework-step h4:hover {
+            color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .culture-pillar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
+        }
+
+        .culture-pillar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+
+        .culture-pillar-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .challenge-item {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .challenge-item::before {
+            content: '⚠️';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 1.2rem;
+        }
+
+        .challenge-item .content {
+            margin-left: 35px;
+            margin-bottom: 0;
+            font-size: 1rem;
+        }
+
+        .framework-step {
+            background: linear-gradient(135deg, #e8f4f8, #f0f8ff);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .framework-step h4 {
+            color: #2980b9;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .framework-step-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .call-to-action {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 25px 0;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .call-to-action h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .navigation {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .visual-element {
+            text-align: center;
+            font-size: 4rem;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .process-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 25px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .process-flow:hover {
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .process-step {
+            flex: 1;
+            min-width: 180px;
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            margin: 5px;
+            border-top: 4px solid #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
+        }
+
+        .process-step:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+
+        .process-arrow {
+            font-size: 2rem;
+            color: #667eea;
+            margin: 0 10px;
+        }
+
+        .scale-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            font-size: 3rem;
+        }
+
+        .scale-side {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 0 20px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .ideal-culture {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .local-constraints {
+            background: linear-gradient(135deg, #e74c3c, #ec7063);
+            color: white;
+        }
+
+        .feedback-loop {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .loop-element {
+            background: #667eea;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            margin: 0 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .loop-arrow {
+            font-size: 2rem;
+            color: #667eea;
+            margin: 0 15px;
+        }
+
+        .small-gear-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            font-size: 4rem;
+            color: #667eea;
+        }
+
+        .gear-small {
+            animation: rotate 3s linear infinite;
+            margin-right: 20px;
+        }
+
+        .gear-large {
+            animation: rotate-reverse 6s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes rotate-reverse {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide.active {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .checklist {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border-left: 5px solid #27ae60;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .checklist-item {
+            padding: 10px 0;
+            position: relative;
+            padding-left: 40px;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        .checklist-item::before {
+            content: '✅';
+            position: absolute;
+            left: 10px;
+            font-size: 1.2rem;
+        }
+
+        .network-visual {
+            text-align: center;
+            margin: 30px 0;
+            font-size: 3rem;
+            color: #667eea;
+            position: relative;
+        }
+
+        .network-node {
+            display: inline-block;
+            margin: 0 15px;
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.7; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide-counter">
+            <span id="slideNumber">1</span> / <span id="totalSlides">12</span>
+        </div>
+
+        <!-- Slide 1: Title Slide -->
+        <div class="slide active">
+            <h1>Engineering Our Culture</h1>
+            <div class="subtitle">Building a Great Engineering Culture—Inspired by Google</div>
+            
+            <div class="scale-visual">
+                <div class="scale-side ideal-culture">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🎯</div>
+                    <strong>Ideal Culture</strong>
+                </div>
+                <div style="font-size: 3rem; color: #667eea;">⚖️</div>
+                <div class="scale-side local-constraints">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🌍</div>
+                    <strong>Real World Constraints</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Agenda -->
+        <div class="slide">
+            <h2>Today's Engineering Journey</h2>
+            <div class="agenda-list">
+                <div class="agenda-item">Why culture engineering matters</div>
+                <div class="agenda-item">Google's proven model: blameless postmortems & SRE mindset</div>
+                <div class="agenda-item">Real-world constraints in places like Bangladesh</div>
+                <div class="agenda-item">Engineering-style strategies to bridge the gap</div>
+                <div class="agenda-item">Closing: actionable steps and motivation</div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Culture Engineered, Not Accidental -->
+        <div class="slide">
+            <h2 class="magic-reveal" onclick="revealMagicBox('slide3-box')">Core Principle: Culture ≠ Luck</h2>
+            
+            <div class="highlight-box magic-box" id="slide3-box">
+                <h3>Engineering Intentional Culture</h3>
+                <div class="content">
+                    Great engineering culture is intentionally designed, systematically implemented, and continuously refined. Just like any robust system, it requires deliberate architecture, careful testing, and ongoing maintenance.
+                </div>
+            </div>
+            
+            <div class="feedback-loop">
+                <div class="loop-element">Culture Engineering</div>
+                <div class="loop-arrow">⟷</div>
+                <div class="loop-element">Engineering Culture</div>
+            </div>
+            
+            <div class="quote">
+                "A good scientist is a person with original ideas. A good engineer is a person who makes a design that works with as few original ideas as possible." — Freeman Dyson
+            </div>
+        </div>
+
+        <!-- Slide 3B: Engineering Approach to Culture -->
+        <div class="slide">
+            <h2 class="magic-reveal" onclick="revealMagicBox('slide4-box')">Adapt, Don't Reinvent</h2>
+            <div class="visual-element">🔧 ⚙️ 🎯</div>
+            
+            <div class="highlight-box magic-box" id="slide4-box">
+                <h3>Strategic Pattern Adaptation</h3>
+                <div class="content">
+                    We don't need to reinvent culture from scratch. Instead, we can adapt proven patterns from successful organizations like Google, engineering them to work within our specific constraints and contexts.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Engineering Mindsets for Social Systems -->
+        <div class="slide">
+            <h2>Engineering Mindsets for Social Systems</h2>
+            <div class="highlight-box">
+                <h3 class="tooltip">Blameless Retrospectives: Our Core Principle
+                    <div class="tooltip-content">
+                        When systems fail—whether technical or human—the question isn't "who broke it?" but rather "how can we make it more resilient?" This fundamental shift from blame to learning creates psychological safety.
+                    </div>
+                </h3>
+            </div>
+            
+            <div class="quote">
+                "Hope is not a method (strategy)." — General Gordon R. Sullivan
+            </div>
+        </div>
+
+        <!-- Slide 4B: The Engineering Process for Human Systems -->
+        <div class="slide">
+            <h2>The Engineering Process for Human Systems</h2>
+            <div class="process-flow tooltip">
+                <div class="process-step">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🎯</div>
+                    <div><strong>Define</strong><br>Identify the problem clearly</div>
+                </div>
+                <div class="process-arrow">→</div>
+                <div class="process-step">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">📊</div>
+                    <div><strong>Measure</strong><br>Gather quantitative data</div>
+                </div>
+                <div class="process-arrow">→</div>
+                <div class="process-step">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🧪</div>
+                    <div><strong>Prototype</strong><br>Test potential solutions</div>
+                </div>
+                <div class="process-arrow">→</div>
+                <div class="process-step">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🔄</div>
+                    <div><strong>Iterate</strong><br>Refine based on results</div>
+                </div>
+                
+                <div class="tooltip-content" style="width: 350px;">
+                    Human challenges can be approached with systematic rigor. Social systems have measurable behaviors and can be optimized through careful observation and iterative improvement, just like any technical system.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Google's Culture Blueprint -->
+        <div class="slide">
+            <h2>Google's Culture Blueprint</h2>
+            
+            <div class="culture-pillar">
+                <span class="culture-pillar-icon">🔍</span>
+                <strong>Blameless Postmortems:</strong> Focus on system improvements rather than individual fault-finding
+            </div>
+            
+            <div class="culture-pillar">
+                <span class="culture-pillar-icon">📚</span>
+                <strong>Documentation Orientation:</strong> Knowledge sharing through comprehensive, accessible documentation
+            </div>
+            
+            <div class="culture-pillar">
+                <span class="culture-pillar-icon">🛡️</span>
+                <strong>Reliability Engineering:</strong> Proactive system design for failure scenarios
+            </div>
+            
+            <div class="culture-pillar">
+                <span class="culture-pillar-icon">🤝</span>
+                <strong>Shared Ownership:</strong> Collective responsibility for system health and team success
+            </div>
+            
+            <div class="culture-pillar">
+                <span class="culture-pillar-icon">📈</span>
+                <strong>SLOs & Automation:</strong> Measurable targets with automated enforcement and response
+            </div>
+            
+            <div class="quote">
+                "Everyone is needed, but no one is necessary." — Bruce Coslet
+            </div>
+        </div>
+
+        <!-- Slide 6: Adoption Challenges in Developing Contexts -->
+        <div class="slide">
+            <h2>Adoption Challenges in Our Contexts</h2>
+            
+            <div class="challenge-item">
+                <div class="content">
+                    <strong>Process Maturity Gap:</strong> Many firms lack standardized practices (CMM, ISO, DevOps), making advanced cultural practices difficult to implement consistently.
+                </div>
+            </div>
+            
+            <div class="challenge-item">
+                <div class="content">
+                    <strong>Data Orientation Gap:</strong> Absence of local research data makes evidence-based decisions difficult. Most choices rely on intuition rather than measurable insights.
+                </div>
+            </div>
+            
+            <div class="challenge-item">
+                <div class="content">
+                    <strong>Change Resistance:</strong> Cultural habits and unclear incentives create inertia. Benefits must be immediately obvious and migration costs minimal.
+                </div>
+            </div>
+            
+            <div class="challenge-item">
+                <div class="content">
+                    <strong>Resource Limitations:</strong> Budget constraints in training, mentorship, and tooling require significant adaptation to local realities.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: A Culture Engineering Framework for Realism -->
+        <div class="slide">
+            <h2>A Culture Engineering Framework for Realism</h2>
+            
+            <div class="framework-step">
+                <h4><span class="framework-step-icon">🚀</span>Step 1: Start Small & Localized</h4>
+                <div class="content">
+                    Pilot blameless retrospectives in one team first. Gather feedback systematically and demonstrate measurable improvements such as faster incident resolution times and improved team morale scores. This creates proof-of-concept data for broader adoption.
+                </div>
+            </div>
+            
+            <div class="framework-step">
+                <h4><span class="framework-step-icon">📋</span>Step 2: Document Your Values</h4>
+                <div class="content">
+                    Create honest documentation covering both aspirational values and current actual practices. This transparency helps identify gaps and creates accountability for closing them systematically rather than through wishful thinking.
+                </div>
+            </div>
+            
+            <div class="framework-step">
+                <h4><span class="framework-step-icon">🎯</span>Step 3: Align Values Through Shared Practices</h4>
+                <div class="content">
+                    Encourage shared values early through concrete practices: quality metrics, shared responsibility protocols, learning-focused rather than blame-focused incident reviews, and rapid feedback loops that make abstract values tangible and actionable.
+                </div>
+            </div>
+            
+            <div class="framework-step">
+                <h4><span class="framework-step-icon">🔗</span>Step 4: Bridge Gaps with Hybrid Models</h4>
+                <div class="content">
+                    Blend current practices with lightweight SRE-inspired methods. For example, rotate developers through incident reviews, start tracking simple Service Level Indicators and Objectives, and automate one routine task per sprint to build automation culture gradually.
+                </div>
+            </div>
+            
+            <div class="framework-step">
+                <h4><span class="framework-step-icon">📊</span>Step 5: Use Data to Progress, Not Excuse</h4>
+                <div class="content">
+                    Measure simple but meaningful metrics like Mean Time to Restore, number of actionable learning outcomes from postmortems, and team satisfaction scores. Use these measurements to justify incremental investments in tooling and training rather than making excuses for inaction.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Quote for Mindset Calibration -->
+        <div class="slide">
+            <h2>Mindset Calibration: Small Changes, Big Impact</h2>
+            
+            <div class="small-gear-visual">
+                <div class="gear-small">⚙️</div>
+                <div class="gear-large">⚙️</div>
+            </div>
+            
+            <div class="quote">
+                "spending a little time automating things can have a huge impact on productivity."
+            </div>
+            
+            <div class="highlight-box">
+                <h3 class="tooltip">The Leverage Principle
+                    <div class="tooltip-content">
+                        Small, intelligently applied engineering efforts can create disproportionate cultural improvements. The key is identifying high-leverage interventions that address root causes rather than symptoms.
+                    </div>
+                </h3>
+            </div>
+        </div>
+
+        <!-- Slide 9: Call-To-Action: Engineer Your Culture Today -->
+        <div class="slide">
+            <h2>Call-To-Action: Engineer Your Culture Today</h2>
+            
+            <div class="call-to-action">
+                <h3>Start Your Culture Engineering Project</h3>
+                <div style="font-size: 1.2rem;">Treat culture development like any other engineering system—prototype, measure, improve, scale</div>
+            </div>
+            
+            <div class="checklist">
+                <div class="checklist-item">
+                    <strong>Pick One Practice:</strong> Choose either blameless postmortems, shared error budgets, or lightweight monitoring as your starting point
+                </div>
+                <div class="checklist-item">
+                    <strong>Track Two Metrics:</strong> Monitor productivity and team feedback scores to quantify your cultural improvements
+                </div>
+                <div class="checklist-item">
+                    <strong>Iterate Based on Results:</strong> Use the data you collect to guide your next improvement cycle
+                </div>
+                <div class="checklist-item">
+                    <strong>Share Success Stories:</strong> Create cross-team visibility to encourage organic adoption by other teams
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Closing Inspiration -->
+        <div class="slide">
+            <h2>Closing Inspiration</h2>
+            
+            <div class="network-visual">
+                <span class="network-node">👥</span>
+                <span class="network-node">💻</span>
+                <span class="network-node">🔗</span>
+                <span class="network-node">⚡</span>
+                <span class="network-node">🚀</span>
+            </div>
+            
+            <div class="highlight-box hoverable">
+                <h3 style="text-align: center; color: #667eea;">
+                    "Let's engineer great culture—adapted to our context, but inspired by the best."
+                </h3>
+                <div class="hover-content">
+                    <div class="content" style="text-align: center; font-size: 1.1rem; color: #667eea; font-weight: bold;">
+                        This is written in HTML in hopes that people will Fork this for their organisation and create Change Requests to the Culture building algorithm.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content" style="text-align: center; margin-top: 30px; font-size: 1.4rem; color: #667eea; font-weight: bold;">
+                The future belongs to organizations that engineer their culture as carefully as they engineer their code.
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            
+            document.getElementById('slideNumber').textContent = currentSlide + 1;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            if (direction === 1 && currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            } else if (direction === -1 && currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // Magic box reveal functionality
+        function revealMagicBox(boxId) {
+            const box = document.getElementById(boxId);
+            if (box) {
+                box.classList.toggle('revealed');
+                // Add a subtle shake effect to indicate interaction
+                if (box.classList.contains('revealed')) {
+                    box.style.animation = 'magicAppear 0.5s ease-out';
+                }
+            }
+        }
+
+        // Add the magic appear animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes magicAppear {
+                0% { transform: translateY(20px) scale(0.9) rotate(0deg); }
+                50% { transform: translateY(-5px) scale(1.05) rotate(1deg); }
+                100% { transform: translateY(0) scale(1) rotate(0deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
