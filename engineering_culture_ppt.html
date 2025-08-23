@@ -1069,8 +1069,6 @@
 
         <!-- Slide 10: Closing Inspiration -->
         <div class="slide">
-            <h2>Closing Inspiration</h2>
-            
             <div class="network-visual">
                 <span class="network-node">👥</span>
                 <span class="network-node">💻</span>
@@ -1112,8 +1110,8 @@
             slides[currentSlide].classList.add('active');
             
             document.getElementById('slideNumber').textContent = currentSlide + 1;
-            document.getElementById('prevBtn').disabled = currentSlide === 0;
-            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+            document.getElementById('prevBtn').hidden = currentSlide === 0;
+            document.getElementById('nextBtn').hidden = currentSlide === totalSlides - 1;
         }
 
         function changeSlide(direction) {
